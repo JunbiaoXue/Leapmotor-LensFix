@@ -37,3 +37,11 @@ xcuserdata/
 *.png
 !assets/LensFix.png
 !assets/projection.png
+
+# Windows packaging
+/windows/bin/
+/windows/obj/
+*.exe
+*.dll
+*.pdb
+*.user
