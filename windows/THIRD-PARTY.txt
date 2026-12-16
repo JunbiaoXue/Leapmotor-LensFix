@@ -1,0 +1,12 @@
+LensFix for Windows is MIT licensed. The installer contains the Microsoft
+.NET desktop runtime (see LICENSE.txt and ThirdPartyNotices.txt where
+included, https://github.com/dotnet/runtime and https://github.com/dotnet/wpf).
+The separate ffmpeg.exe and ffprobe.exe executables were built from FFmpeg
+9.0.1 and x264 b35605ace3ddf7c1a5d67a2eb553f034aef41d55.
+Copyright the FFmpeg developers and the respective x264 authors.
+These programs are distributed under the GNU GPL v2 or later, without
+warranty. See COPYING.GPLv2 and x264-COPYING.txt.
+Source for both tools is available in the media folder of the archive
+LensFix-1.1.0-Installer-Sources.tar.gz on the release page. Windows build
+scripts are included with the Windows source archive on the same page.
+https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/tag/v1.1.0

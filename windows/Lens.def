@@ -1,0 +1,7 @@
+LIBRARY LensNative
+EXPORTS
+    safeFOV
+    makeLens
+    releaseLens
+    transformFrame
+    renderRGB

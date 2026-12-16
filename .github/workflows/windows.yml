@@ -1,0 +1,46 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+    inputs:
+      media_run:
+        description: Successful Windows media tools workflow run ID
+        required: true
+        type: string
+  push:
+    paths: ['windows/**', 'src/Lens.c', 'src/Lens.h', '.github/workflows/windows.yml']
+    branches: ['windows-x64']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v5
+        with:
+          name: windows-media
+          path: dist/media
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.media_run || '49748258392' }}
+      - name: Publish desktop application and compile installer
+        run: ./windows/build.ps1
+      - name: Install, preview, encode and uninstall
+        run: ./windows/test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup
+          path: dist/*-Setup.exe
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-preview
+          path: dist/preview.png
+          if-no-files-found: error

@@ -1,5 +1,16 @@
 #include "Lens.h"
+#ifdef _WIN32
+#define _USE_MATH_DEFINES
+#include <ppl.h>
+#define EACH(n, idx) concurrency::parallel_for(0, (n), [=](int idx)
+#define RED 2
+#define BLUE 0
+#else
 #include <dispatch/dispatch.h>
+#define EACH(n, idx) dispatch_apply(n, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^(size_t idx)
+#define RED 0
+#define BLUE 2
+#endif
 #include <math.h>
 #include <stdlib.h>
 typedef struct {
@@ -10,7 +21,7 @@ struct Lens {
   int w, h, ow, oh;
   Point *map;
 };
-#define RAD (M_PI / 180.)
+#define RAD (3.14159265358979323846 / 180.)
 static inline double clamp(double a, double l, double h) {
   return fmin(fmax(a, l), h);
 }
@@ -56,10 +67,14 @@ double safeFOV(Settings s) {
   return angle;
 }
 Lens *makeLens(int w, int h, int ow, int oh, Settings s) {
-  Lens *l = calloc(1, sizeof(Lens));
+  Lens *l = (Lens *)calloc(1, sizeof(Lens));
   if (!l)
     return NULL;
-  *l = (Lens){w, h, ow, oh, malloc(sizeof(Point) * ow * oh * 5 / 4)};
+  l->w = w;
+  l->h = h;
+  l->ow = ow;
+  l->oh = oh;
+  l->map = (Point *)malloc(sizeof(Point) * ow * oh * 5 / 4);
   if (!l->map) {
     free(l);
     return NULL;
@@ -70,9 +85,7 @@ Lens *makeLens(int w, int h, int ow, int oh, Settings s) {
     int ww = ow >> plane, hh = oh >> plane, sw = w >> plane, sh = h >> plane;
     int cw = ww / grid, ch = hh / grid;
     Point *p = l->map + plane * ow * oh;
-    dispatch_apply(
-        hh, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
-        ^(size_t row) {
+    EACH(hh, row) {
           for (int col = 0; col < grid; col++) {
             int n = grid == 2 ? 2 * (row / ch) + col : s.view;
             const double *cam = camera[n];
@@ -93,10 +106,11 @@ Lens *makeLens(int w, int h, int ow, int oh, Settings s) {
               double v = (cam[1] + (X * sr + Y * cr) * k) * sh / 1536. - .5;
               u = clamp(u, 0, sw / 2 - 1.001);
               v = clamp(v, 0, sh / 2 - 1.001);
-              p[row * ww + col * cw + i] = (Point){
+              Point coord = {
                   ((n / 2) * sh / 2 + (int)v) * sw + (n % 2) * sw / 2 + (int)u,
                   (uint16_t)((u - (int)u) * 256 + .5),
                   (uint16_t)((v - (int)v) * 256 + .5)};
+              p[row * ww + col * cw + i] = coord;
             }
           }
         });
@@ -118,9 +132,7 @@ static inline int sample(const uint8_t *b, int stride, Point m) {
 }
 void transformFrame(Lens *l, const uint8_t *src, uint8_t *dst) {
   int in = l->w * l->h, out = l->ow * l->oh;
-  dispatch_apply(
-      24, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
-      ^(size_t job) {
+  EACH(24, job) {
         if (job < 16) {
           for (int i = out * job / 16; i < out * (job + 1) / 16; i++)
             dst[i] = sample(src, l->w, l->map[i]);
@@ -138,8 +150,7 @@ void renderRGB(const uint8_t *src, int w, int h, int view, uint8_t *pixels,
   int x0 = view == 4 ? 0 : (view % 2) * w / 2,
       y0 = view == 4 ? 0 : (view / 2) * h / 2;
   int sw = view == 4 ? w : w / 2, sh = view == 4 ? h : h / 2;
-  dispatch_apply(dh, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
-                 ^(size_t j) {
+  EACH(dh, j) {
                    int y = y0 + j * sh / dh;
                    for (int i = 0; i < dw; i++) {
                      int x = x0 + i * sw / dw;
@@ -147,9 +158,9 @@ void renderRGB(const uint8_t *src, int w, int h, int view, uint8_t *pixels,
                      int Y = 298 * (src[y * w + x] - 16) + 128,
                          U = src[c] - 128, V = src[c + w * h / 4] - 128;
                      uint8_t *p = pixels + 4 * (dw * j + i);
-                     p[0] = clamp((Y + 409 * V) >> 8, 0, 255);
+                     p[RED] = clamp((Y + 409 * V) >> 8, 0, 255);
                      p[1] = clamp((Y - 100 * U - 208 * V) >> 8, 0, 255);
-                     p[2] = clamp((Y + 516 * U) >> 8, 0, 255);
+                     p[BLUE] = clamp((Y + 516 * U) >> 8, 0, 255);
                      p[3] = 255;
                    }
                  });
