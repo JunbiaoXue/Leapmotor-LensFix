@@ -26,7 +26,7 @@ cd "$tmp/ffmpeg-9.0.1"
 ./configure --enable-cross-compile --arch=x86_64 --target-os=mingw32 --cross-prefix=x86_64-w64-mingw32- \
   --pkg-config=pkg-config --pkg-config-flags=--static --extra-ldflags=-static --disable-everything \
   --disable-autodetect --disable-network --disable-doc --disable-debug --disable-shared --enable-static \
-  --disable-ffplay --enable-ffmpeg --enable-ffprobe --enable-gpl --enable-libx264 --enable-mediafoundation \
+  --disable-ffplay --enable-ffmpeg --enable-ffprobe --enable-gpl --enable-libx264 --enable-mediafoundation --enable-d3d11va \
   --enable-w32threads --enable-protocol=file,pipe --enable-indev=lavfi \
   --enable-filter=color,testsrc2,sine,format,scale,aresample,aformat,anull,null,trim,atrim,fps,transpose,hflip,vflip \
   --enable-demuxer=mov,h264,rawvideo --enable-muxer=mp4,rawvideo,null,h264 \
