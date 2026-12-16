@@ -1,0 +1,12 @@
+LensFix invokes two separate executables, ffmpeg and ffprobe, built from FFmpeg
+9.0.1 with the x264 encoder (b35605ace3ddf7c1a5d67a2eb553f034aef41d55).
+FFmpeg copyright the FFmpeg developers. x264 copyright the x264 project authors.
+These executables are distributed under GNU GPL version 2 or later, without
+warranty. See FFmpeg-GPLv2.txt and x264-COPYING.txt in this folder. LensFix
+itself uses the MIT license. The bundled media tools are not installed globally.
+
+Complete corresponding source archives and build scripts are available with
+the installer under the Sources archive on the same release page.
+https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/tag/v1.1.0
+https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz
+https://code.videolan.org/videolan/x264

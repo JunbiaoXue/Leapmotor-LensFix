@@ -5,6 +5,10 @@ import Foundation
   static func main() throws {
     signal(SIGPIPE, SIG_IGN)
     let args = CommandLine.arguments
+    if args.count == 4 {
+      precondition(ffdir == args[3], "Expected embedded media helpers")
+      print("Testing embedded tools")
+    }
     let movie = try Movie(URL(fileURLWithPath: args[1]))
     let folder = URL(fileURLWithPath: args[2])
     let player = Player()

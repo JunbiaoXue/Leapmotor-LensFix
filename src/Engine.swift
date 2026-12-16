@@ -32,7 +32,10 @@ final class Stop {
   }
   func check() throws { if cancelled { throw CancellationError() } }
 }
-let ffdir = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].first { dir in
+let ffdir = [
+  Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers").path,
+  "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"
+].first { dir in
   ["ffmpeg", "ffprobe"].allSatisfy { files.isExecutableFile(atPath: dir + "/" + $0) }
 }
 func task(

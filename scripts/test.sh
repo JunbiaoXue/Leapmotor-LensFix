@@ -1,5 +1,7 @@
 #!/bin/zsh
 set -eu
+embedded="${1:-}"
+if [[ -n "$embedded" ]]; then embedded="${embedded:A}"; fi
 cd "$(dirname "$0")/../src"
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
@@ -12,7 +14,13 @@ swiftc "${common[@]}" cli.swift -o "$temp/cli"
 ffmpeg -v error -f lavfi -i 'testsrc2=size=1920x1536:rate=25:duration=2' \
     -f lavfi -i 'sine=duration=2' -c:v libx264 -preset ultrafast -g 25 -bf 0 -c:a aac "$temp/input.mp4"
 ffmpeg -v error -i "$temp/input.mp4" -c:v copy -an -bsf:v h264_mp4toannexb "$temp/raw.h264"
-"$temp/test" "$temp/input.mp4" "$temp"
+if [[ -n "$embedded" ]]; then
+    mkdir -p "$temp/Contents/Helpers"
+    cp "$embedded"/{ffmpeg,ffprobe} "$temp/Contents/Helpers"
+    "$temp/test" "$temp/input.mp4" "$temp" "$temp/Contents/Helpers"
+else
+    "$temp/test" "$temp/input.mp4" "$temp"
+fi
 "$temp/cli" "$temp/raw.h264" "$temp" 0
 check_video() {
     local stream=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate,nb_frames -of csv=p=0 "$1")

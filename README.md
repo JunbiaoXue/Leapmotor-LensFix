@@ -30,8 +30,8 @@
 
 ### 安装与使用
 
-1. 准备 Apple 芯片 Mac 和 macOS 14 或更高版本。通过 [Homebrew](https://brew.sh/) 执行 `brew install ffmpeg`，安装 FFmpeg 和 ffprobe。应用会在 `/opt/homebrew/bin` 和 `/usr/local/bin` 中查找它们。
-2. 从 [Releases](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/latest) 下载 Mac 压缩包并解压。应用使用本地签名，未经 Apple 公证。如果 macOS 阻止打开，可以按下方步骤从源码构建。
+1. **[下载安装包（.pkg）](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/download/v1.1.0/LensFix-1.1.0-macOS-arm64.pkg)**。适用于 Apple 芯片 Mac，macOS 14 或更高版本。双击安装包，按提示安装到“应用程序”。已内置 FFmpeg 和 ffprobe，无需 Homebrew。
+2. 安装包未使用 Apple 开发者证书签名，也未经公证。若 macOS 阻止安装，可从源码构建。原有 ZIP 轻量版与普通源码构建版需要另行安装 FFmpeg，可通过 [Homebrew](https://brew.sh/) 运行 `brew install ffmpeg`。
 3. 拖入录像或文件夹，或按 **⌘O**。文件夹仅读取第一层。单独导入一个文件夹后，应用下次启动会重新载入它。可在文件菜单中选择「清空列表」取消。
 4. 选择镜头，打开「原片对比」，拖动进度条或按空格播放。先用**均衡 96°**，看路口可选广角 114°，希望减少边缘拉伸可选标准 78°。为避开黑边，实际视野有时会收窄。
 5. 点击「导出当前视频」或「导出全部」，选择保存目录。批量导出会将同一组设置应用到列表中每一段，重名自动编号。
@@ -54,7 +54,7 @@ open "./零跑镜头矫正.app"
 
 矫正会裁掉边缘视野，时间、车速等叠字可能丢失。请保留原片用于取证。裸流预览需要临时磁盘空间，约为一份原片的大小。
 
-本项目为非官方社区工具，与零跑汽车无隶属关系。源码采用 [MIT 许可证](LICENSE)。FFmpeg 需另行安装，适用其自身许可。
+本项目为非官方社区工具，与零跑汽车无隶属关系。源码采用 [MIT 许可证](LICENSE)。安装包内的 FFmpeg 与 x264 适用 GPL v2 或后续版本。完整源码及构建脚本见 [Releases](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/tag/v1.1.0) 中的 `LensFix-1.1.0-Installer-Sources.tar.gz`。
 
 ---
 
@@ -80,8 +80,8 @@ LensFix was tuned for **1920 × 1536, 25 fps** recordings with the front and rea
 
 ### Install and use
 
-1. Use an Apple silicon Mac running macOS 14 or newer. Install FFmpeg and ffprobe with `brew install ffmpeg` via [Homebrew](https://brew.sh/). The app looks for both tools in `/opt/homebrew/bin` and `/usr/local/bin`.
-2. Download and extract the Mac ZIP from [Releases](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/latest). The app is ad hoc signed and has no Apple notarization. If macOS blocks it, you can build from source below.
+1. **[Download the Mac installer (.pkg)](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/download/v1.1.0/LensFix-1.1.0-macOS-arm64.pkg)** for Apple silicon and macOS 14 or newer. Double-click the package and follow the prompts to install LensFix in Applications. FFmpeg and ffprobe are bundled. No Homebrew installation is required.
+2. The installer is unsigned and has no Apple notarization. If macOS blocks installation, you can build from source. The original lightweight ZIP and the default source build need a separate FFmpeg installation. Run `brew install ffmpeg` with [Homebrew](https://brew.sh/).
 3. Drop recordings or a folder into the window, or press **⌘O**. Only the top level is scanned. Importing a single folder makes it reopen at launch. Choose **清空列表** in the clip menu to forget it.
 4. Select **前视** (front), **后视** (rear), **左视** (left), **右视** (right) or **四路** (grid). Toggle **原片对比** for a synchronized comparison. Scrub the timeline or press Space to play.
 5. Start with **均衡** (Balanced, 96°). Choose **广角** (Wide, 114°) for intersections or **标准** (Standard, 78°) for less stretching near the edges. LensFix may narrow the field of view to avoid black borders.
@@ -105,4 +105,4 @@ The [projection engine](src/Lens.c) uses per-camera pitch estimates and an equid
 
 Cropping may remove timestamps, speed overlays and peripheral details. Keep the original recordings for evidence. Previewing a raw stream temporarily needs about one extra copy of the recording on disk.
 
-This is an independent community project with no affiliation to Leapmotor. The source is available under the [MIT License](LICENSE). FFmpeg is installed separately and covered by its own license.
+This is an independent community project with no affiliation to Leapmotor. The source is available under the [MIT License](LICENSE). Bundled FFmpeg tools with x264 are distributed under GPL v2 or later. The [release](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/tag/v1.1.0) includes the complete corresponding source and build scripts in `LensFix-1.1.0-Installer-Sources.tar.gz`.

@@ -20,6 +20,6 @@
 算法按实拍画面估计各镜头安装角度和等距鱼眼投影，使用反向映射与双线性采样。参数未经厂家标定，近处物体、边缘仍可能有些变形。画面会裁掉外围视野、车速、时间等信息，不能恢复原片缺失的细节。请保留原片用于取证。
 
 环境
-本机已安装 FFmpeg 和 ffprobe，应用直接使用。换电脑后需安装包含 ffprobe 和 libx264 的 FFmpeg，支持 /opt/homebrew/bin 或 /usr/local/bin。可通过 Homebrew 安装 ffmpeg。
+双击 .pkg 安装到“应用程序”，已内置 FFmpeg 和 ffprobe，无需 Homebrew。安装包未经开发者签名及 Apple 公证。轻量 ZIP 版和默认源码构建版可通过 Homebrew 安装 ffmpeg。
 本地构建版本使用临时签名，未经过 Apple 公证。若需要自行编译，安装 Xcode 命令行工具后在本目录执行 ./build.sh 。
 源码位于 src。应用入口为 UI.swift，单文件命令行测试入口为 cli.swift，预览及导出回归测试入口为 Smoke.swift，三者分别编译。
