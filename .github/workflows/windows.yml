@@ -29,6 +29,11 @@ jobs:
           path: dist/media
           github-token: ${{ github.token }}
           run-id: ${{ inputs.media_run || '49748258392' }}
+      - name: Locate installer compiler
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -and !(Get-Command iscc.exe -ErrorAction SilentlyContinue)) {
+            choco install innosetup --yes --no-progress
+          }
       - name: Publish desktop application and compile installer
         run: ./windows/build.ps1
       - name: Install, preview, encode and uninstall
