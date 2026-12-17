@@ -1,0 +1,53 @@
+name: Android APK
+on:
+  push:
+    branches: [main, android]
+    paths: ['android/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build production and instrumentation APKs
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          bash android/build.sh
+          TEST_BUILD=1 bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-unsigned
+          path: dist/android/LensFix-unsigned.apk
+          if-no-files-found: error
+      - name: Enable KVM
+        run: sudo chmod 666 /dev/kvm
+      - name: Test video processing on Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          script: bash android/test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-tests
+          path: |
+            dist/android/test.log
+            dist/android/preview.png

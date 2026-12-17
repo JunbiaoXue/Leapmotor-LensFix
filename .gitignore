@@ -45,3 +45,17 @@ xcuserdata/
 *.dll
 *.pdb
 *.user
+
+# Android builds and local signing files
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pk8
+*.aab
+local.properties
+.gradle/
+!android/res/drawable-nodpi/lensfix.png
+!android/tests/fixtures/grid.h264
+!android/tests/fixtures/grid.mp4
