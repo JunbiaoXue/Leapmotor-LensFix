@@ -75,6 +75,13 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
     }
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        worker.execute(()->{
+            // Clean up only stale work files left by a killed process.
+            java.io.File[] files=getCacheDir().listFiles();
+            long cutoff=System.currentTimeMillis()-86400000L;
+            if(files!=null) for(java.io.File f:files)
+                if(f.getName().matches("lensfix-[0-9]+[.](video|mp4)")&&f.lastModified()<cutoff)f.delete();
+        });
         prefs=getSharedPreferences("lens",MODE_PRIVATE);
         tune.view=prefs.getInt("view",0);
         for(int i=0;i<5;i++) tune.values[i]=prefs.getInt("v"+i,tune.values[i]);
@@ -298,7 +305,9 @@ public final class MainActivity extends Activity implements TextureView.SurfaceT
                 if(id!=revision.get()||output==null||clip==null)return;
                 try {
                     if(screen==null)screen=new Projection(output);
-                    if(!run&&shown==target&&screen.hasFrame){screen.show(t,cmp,z,x,y,-1);return;}
+                    if(!run&&shown==target&&screen.hasFrame){screen.show(t,cmp,z,x,y,-1);
+                        post(()->{if(id==revision.get()){empty.setVisibility(View.GONE);tag.setVisibility(View.VISIBLE);}});
+                        return;}
                     long[] base={-1,-1};boolean[] first={true};
                     shown=-1;
                     Video.decode(clip,screen,target,()->id!=revision.get(),pts->{

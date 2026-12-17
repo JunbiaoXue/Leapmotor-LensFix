@@ -22,6 +22,7 @@ final class Clip implements AutoCloseable {
     final boolean hasAudio;
     int track;
     static String title(Context context, Uri uri) {
+        if("file".equals(uri.getScheme())&&uri.getLastPathSegment()!=null)return uri.getLastPathSegment();
         try (Cursor c=context.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)) {
             if (c!=null && c.moveToFirst() && c.getString(0)!=null) return c.getString(0);
         } catch(Exception ignored) {}

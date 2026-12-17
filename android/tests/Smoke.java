@@ -20,7 +20,7 @@ public final class Smoke extends Instrumentation {
         try {
             ex.setDataSource(c,result,null);
             int v=Clip.find(ex,"video/"),a=Clip.find(ex,"audio/");
-            require(v>=0&&(a>=0)==audio,"Wrong tracks");
+            require(v>=0&&(a>=0)==audio,"Wrong tracks: video="+v+" audio="+a+" AAC expected="+audio);
             MediaFormat fmt=ex.getTrackFormat(v);
             require(fmt.getInteger("width")==t.width()&&fmt.getInteger("height")==t.height(),"Wrong dimensions");
             ex.selectTrack(v); int count=0;
@@ -28,7 +28,9 @@ public final class Smoke extends Instrumentation {
             require(count==25,"Frame count "+count);
             if(audio){
                 ex.unselectTrack(v);ex.selectTrack(a);ex.seekTo(0,MediaExtractor.SEEK_TO_CLOSEST_SYNC);
-                require(ex.getSampleSize()>0,"Empty AAC");
+                int packets=0;
+                while(ex.getSampleTrackIndex()>=0 && ex.getSampleSize()>0){packets++;ex.advance();}
+                require(packets>=43&&packets<=45,"AAC samples "+packets);
             }
         } finally {ex.release();}
         MediaMetadataRetriever reader=new MediaMetadataRetriever();

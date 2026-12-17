@@ -75,7 +75,7 @@ final class Video {
         MediaCodec encoder;
         Surface output;
         MediaExtractor sound;
-        int audio=-1,video=-1,frames;
+        int audio=-1,video=-1,frames,audioPackets;
         final MediaCodec.BufferInfo info=new MediaCodec.BufferInfo();
         final ByteBuffer buffer=ByteBuffer.allocateDirect(1024*1024);
         Writer(File file,Clip clip,Tune tune) throws IOException {
@@ -103,12 +103,15 @@ final class Video {
         void audioUntil(long pts,BooleanSupplier stop) {
             if(sound==null)return;
             MediaCodec.BufferInfo packet=new MediaCodec.BufferInfo();
-            while(sound.getSampleTime()>=0 && sound.getSampleTime()<=pts) {
+            // AAC encoder priming can have negative timestamps. Only the track
+            // index identifies EOF. Skip preroll, preserving the media timeline.
+            while(sound.getSampleTrackIndex()>=0 && sound.getSampleTime()<=pts) {
                 check(stop);
+                if(sound.getSampleTime()<0){sound.advance();continue;}
                 buffer.clear(); int size=sound.readSampleData(buffer,0);
                 if(size<=0)break;
                 packet.set(0,size,sound.getSampleTime(),MediaCodec.BUFFER_FLAG_KEY_FRAME);
-                mux.writeSampleData(audio,buffer,packet);
+                mux.writeSampleData(audio,buffer,packet); audioPackets++;
                 sound.advance();
             }
         }
@@ -134,6 +137,7 @@ final class Video {
             if(finish) {
                 if(frames==0)throw new IOException("未能生成视频帧");
                 audioUntil(Long.MAX_VALUE,stop);
+                if(sound!=null && audioPackets==0)throw new IOException("未能读取 AAC 音轨");
                 mux.stop();
             }
         }
