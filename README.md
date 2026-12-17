@@ -11,7 +11,7 @@
 <a id="zh"></a>
 ## 简体中文
 
-把零跑行车记录仪的四路鱼眼录像转成普通透视 MP4。可以单独导出前、后、左、右任一镜头，也能保留四路同屏。支持 Windows 和 macOS，视频只在本机处理。界面为简体中文。
+把零跑行车记录仪的四路鱼眼录像转成普通透视 MP4。可以单独导出前、后、左、右任一镜头，也能保留四路同屏。支持 Android、Windows 和 macOS，视频只在本机处理。界面为简体中文。
 
 ![左侧为合成鱼眼网格，右侧为 LensFix 矫正结果](assets/projection.png)
 
@@ -25,8 +25,14 @@
 | --- | --- |
 | 输入 | 裸流 `.h264` / `.264` 固定按 25 fps 读取。相同布局的恒定帧率 MP4、MOV、M4V 使用文件帧率 |
 | 输出 | H.264 MP4，单路 960 × 540，四路同屏 1920 × 1080 |
-| 音频 | 预览静音。有音轨时，导出第一条音轨为 AAC |
-| 编码 | Windows 使用 Media Foundation，Mac 使用 VideoToolbox。硬件编码不可用时自动回退到 libx264 |
+| 音频 | 预览静音。桌面版将第一条音轨转为 AAC。安卓版保留原有 AAC 音轨，暂不支持其他音频格式 |
+| 编码 | Android 使用系统 MediaCodec。Windows 使用 Media Foundation，Mac 使用 VideoToolbox。桌面版可回退到 libx264 |
+
+### Android 安装
+
+**[下载 Android 安装包（APK）](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/download/v1.1.0/LensFix-1.1.0-Android.apk)** · [安卓使用与构建说明](android/README.md#zh)
+
+适用于 Android 10 及以上版本。打开 APK 按系统提示安装。点击「导入录像」，从手机或 OTG 存储卡选择片段，选好镜头后点击「保存到相册」。成片位于 `Movies/LensFix`。导出期间请保持应用在前台。设备需支持原片分辨率的解码和 H.264 编码，单个裸流应小于 2 GiB。
 
 ### Windows 安装
 
@@ -39,7 +45,7 @@
 1. **[下载安装包（.pkg）](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/download/v1.1.0/LensFix-1.1.0-macOS-arm64.pkg)**。适用于 Apple 芯片 Mac，macOS 14 或更高版本。双击安装包，按提示安装到“应用程序”。已内置 FFmpeg 和 ffprobe，无需 Homebrew。
 2. 安装包未使用 Apple 开发者证书签名，也未经公证。若 macOS 阻止安装，可从源码构建。原有 ZIP 轻量版与普通源码构建版需要另行安装 FFmpeg，可通过 [Homebrew](https://brew.sh/) 运行 `brew install ffmpeg`。
 
-### 预览和导出
+### 桌面版预览和导出
 
 1. 拖入录像或文件夹，或按 **Ctrl+O**（Windows）或 **⌘O**（Mac）。文件夹仅读取第一层。单独导入一个文件夹后，应用下次启动会重新载入它。清空列表可取消。
 2. 选择镜头，打开「原片对比」，拖动进度条或按空格播放。先用**均衡 96°**，看路口可选广角 114°，希望减少边缘拉伸可选标准 78°。为避开黑边，实际视野有时会收窄。
@@ -63,14 +69,14 @@ open "./零跑镜头矫正.app"
 
 矫正会裁掉边缘视野，时间、车速等叠字可能丢失。请保留原片用于取证。裸流预览需要临时磁盘空间，约为一份原片的大小。
 
-本项目为非官方社区工具，与零跑汽车无隶属关系。源码采用 [MIT 许可证](LICENSE)。安装包内的 FFmpeg 与 x264 适用 GPL v2 或后续版本。完整源码及构建脚本见 [Releases](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/tag/v1.1.0) 中的 `LensFix-1.1.0-Installer-Sources.tar.gz`。
+本项目为非官方社区工具，与零跑汽车无隶属关系。源码采用 [MIT 许可证](LICENSE)。桌面安装包内的 FFmpeg 与 x264 适用 GPL v2 或后续版本。完整源码及构建脚本见 [Releases](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/tag/v1.1.0) 中的 `LensFix-1.1.0-Installer-Sources.tar.gz`。
 
 ---
 
 <a id="en"></a>
 ## English
 
-LensFix turns a four-camera Leapmotor dashcam recording into a rectilinear MP4 on Windows and macOS. Export a single camera or keep all four views in one video. Processing stays local. The app interface is in Simplified Chinese.
+LensFix turns a four-camera Leapmotor dashcam recording into a rectilinear MP4 on Android, Windows and macOS. Export a single camera or keep all four views in one video. Processing stays local. The app interface is in Simplified Chinese.
 
 ![Synthetic fisheye grid on the left and the corrected output on the right](assets/projection.png)
 
@@ -84,8 +90,14 @@ LensFix was tuned for **1920 × 1536, 25 fps** recordings with the front and rea
 | --- | --- |
 | Input | Raw `.h264` / `.264` at an assumed 25 fps, or constant-frame-rate MP4, MOV and M4V with the same layout at their recorded rate |
 | Output | H.264 MP4, 960 × 540 for one camera or 1920 × 1080 for the four-view grid |
-| Audio | Silent preview. The first audio track is exported as AAC when present |
-| Encoding | Windows Media Foundation or Apple VideoToolbox, with automatic fallback to libx264 |
+| Audio | Silent preview. Desktop builds convert the first audio track to AAC. Android passes through AAC and does not accept other audio formats |
+| Encoding | Android MediaCodec, Windows Media Foundation, or Apple VideoToolbox. Desktop builds can fall back to libx264 |
+
+### Android installation
+
+**[Download the Android APK](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/download/v1.1.0/LensFix-1.1.0-Android.apk)** · [Android usage and build guide](android/README.md#en)
+
+Requires Android 10 or later. Open the APK and follow the installation prompts. Tap **导入录像** to select files on the phone or USB storage via OTG. Choose a view and tap **保存到相册**. Keep the app in the foreground until the MP4 appears in `Movies/LensFix`. Your device must support decoding the source resolution and encoding H.264. Each raw stream must be under 2 GiB.
 
 ### Windows installation
 
@@ -98,7 +110,7 @@ For x64 PCs running Windows 10 1809 or later, including Windows 11. Run Setup, o
 1. **[Download the Mac installer (.pkg)](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/download/v1.1.0/LensFix-1.1.0-macOS-arm64.pkg)** for Apple silicon and macOS 14 or newer. Double-click the package and follow the prompts to install LensFix in Applications. FFmpeg and ffprobe are bundled. No Homebrew installation is required.
 2. The installer is unsigned and has no Apple notarization. If macOS blocks installation, you can build from source. The original lightweight ZIP and the default source build need a separate FFmpeg installation. Run `brew install ffmpeg` with [Homebrew](https://brew.sh/).
 
-### Preview and export
+### Desktop preview and export
 
 1. Drop recordings or a folder into the window, or press **Ctrl+O** on Windows or **⌘O** on Mac. Only the top level is scanned. Importing a single folder makes it reopen at launch. Clear the clip list to forget it.
 2. Select **前视** (front), **后视** (rear), **左视** (left), **右视** (right) or **四路** (grid). Toggle **原片对比** for a synchronized comparison. Scrub the timeline or press Space to play.
@@ -123,4 +135,4 @@ The [projection engine](src/Lens.c) uses per-camera pitch estimates and an equid
 
 Cropping may remove timestamps, speed overlays and peripheral details. Keep the original recordings for evidence. Previewing a raw stream temporarily needs about one extra copy of the recording on disk.
 
-This is an independent community project with no affiliation to Leapmotor. The source is available under the [MIT License](LICENSE). Bundled FFmpeg tools with x264 are distributed under GPL v2 or later. The [release](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/tag/v1.1.0) includes the complete corresponding source and build scripts in `LensFix-1.1.0-Installer-Sources.tar.gz`.
+This is an independent community project with no affiliation to Leapmotor. The source is available under the [MIT License](LICENSE). Desktop FFmpeg tools with x264 are distributed under GPL v2 or later. The [release](https://github.com/JunbiaoXue/Leapmotor-LensFix/releases/tag/v1.1.0) includes the complete corresponding source and build scripts in `LensFix-1.1.0-Installer-Sources.tar.gz`.
