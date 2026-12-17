@@ -23,6 +23,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: false
       - name: Build production and instrumentation APKs
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
@@ -33,18 +36,18 @@ jobs:
           name: android-unsigned
           path: dist/android/LensFix-unsigned.apk
           if-no-files-found: error
-      - name: Enable KVM
-        run: sudo chmod 666 /dev/kvm
       - name: Test video processing on Android 14
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
-          script: bash android/test.sh
+        run: |
+          sudo chmod 666 /dev/kvm
+          image="system-images;android-34;google_apis;x86_64"
+          sdkmanager "emulator" "$image"
+          echo no | avdmanager create avd --name lensfix --package "$image" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd lensfix -no-window -gpu swiftshader -noaudio -no-boot-anim -no-snapshot -camera-back none >dist/android/emulator.log 2>&1 &
+          trap 'tail -40 dist/android/emulator.log' ERR
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          bash android/test.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
