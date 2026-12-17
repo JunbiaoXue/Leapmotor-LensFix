@@ -41,13 +41,27 @@ jobs:
           sudo chmod 666 /dev/kvm
           image="system-images;android-34;google_apis;x86_64"
           sdkmanager "emulator" "$image"
-          echo no | avdmanager create avd --name lensfix --package "$image" --device pixel_6
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name lensfix --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/lensfix.avd"
+          avdmanager list avd
+          if [[ ! -s "$ANDROID_AVD_HOME/lensfix.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s/lensfix.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/lensfix.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          adb start-server
           "$ANDROID_HOME/emulator/emulator" -avd lensfix -no-window -gpu swiftshader -noaudio -no-boot-anim -no-snapshot -camera-back none >dist/android/emulator.log 2>&1 &
-          trap 'tail -40 dist/android/emulator.log' ERR
-          timeout 180 adb wait-for-device
-          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          emulator_pid=$!
+          trap 'tail -60 dist/android/emulator.log' ERR
+          for i in {1..120}; do
+            kill -0 "$emulator_pid"
+            if adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 2
+          done
+          adb shell getprop sys.boot_completed | grep -q 1
           adb shell input keyevent 82
-          bash android/test.sh
+          timeout 240 bash android/test.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
